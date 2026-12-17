@@ -1,0 +1,2 @@
+import{describe,it,expect}from'vitest';import{render,screen,waitFor}from'@testing-library/react';import App from'./App';import i18n from'../i18n';
+describe('Pump&Mom app',()=>{it('renders navigation and dashboard',async()=>{await i18n.changeLanguage('de');render(<App/>);expect(screen.getByText('Übersicht')).toBeInTheDocument();await waitFor(()=>expect(screen.getByText(/Beikostzeit/)).toBeInTheDocument());expect(screen.getByText('Lebensmittel')).toBeInTheDocument()})});

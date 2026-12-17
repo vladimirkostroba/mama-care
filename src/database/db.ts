@@ -1,0 +1,16 @@
+import Dexie, { type Table } from 'dexie';
+export type Child={id:string;name:string;birthDate:string;photo?:string;createdAt:string};
+export type Food={id:string;name:string;category:string;minMonths:number;textures:string[];description:string;allergen?:boolean};
+export type Introduction={id:string;childId:string;foodId:string;date:string;amount:string;prep:string;reaction:string;notes:string};
+export type Feeding={id:string;childId:string;foodId:string;date:string;meal:string;amount:string;reaction:string;notes:string};
+export type CalendarEvent={id:string;childId:string;date:string;title:string;kind:string};
+export type Recipe={id:string;name:string;description:string;ingredients:string[];steps:string[];minutes:number;minMonths:number;texture:string;categories:string[];safety:string};
+export type Setting={key:string;value:string};
+class PumpDatabase extends Dexie { children!:Table<Child>; foods!:Table<Food>; introductions!:Table<Introduction>; feedings!:Table<Feeding>; events!:Table<CalendarEvent>; recipes!:Table<Recipe>; favorites!:Table<{id:string;recipeId:string}>; settings!:Table<Setting>; allergens!:Table<Allergen>; allergenIntroductions!:Table<AllergenIntroduction>; digestionEntries!:Table<DigestionEntry>;
+ constructor(){super('pump-mom');this.version(1).stores({children:'id,name,birthDate',foods:'id,name,category,minMonths',introductions:'id,childId,foodId,date,[childId+foodId]',feedings:'id,childId,foodId,date,meal',events:'id,childId,date,kind',recipes:'id,name,minMonths',favorites:'id,recipeId',settings:'key'});this.version(2).stores({children:'id,name,birthDate',foods:'id,name,category,minMonths',introductions:'id,childId,foodId,date,[childId+foodId]',feedings:'id,childId,foodId,date,meal',events:'id,childId,date,kind',recipes:'id,name,minMonths',favorites:'id,recipeId',settings:'key',allergens:'id,name',allergenIntroductions:'id,childId,allergenId,foodId,date,[childId+allergenId]',digestionEntries:'id,childId,date,consistency'});}}
+export const db=new PumpDatabase();
+export const foodSeed:Food[]=[['carrot','Karotte','vegetables',6,'Püriert, weich gegart'],['broccoli','Brokkoli','vegetables',6,'Weich gegart'],['pear','Birne','fruits',6,'Geraspelt, weich'],['oats','Haferflocken','grains',6,'Brei'],['lentils','Linsen','legumes',6,'Weich gekocht'],['egg','Ei','eggs',6,'Vollständig durchgegart'],['salmon','Lachs','fish',6,'Grätenfrei, vollständig gegart'],['yogurt','Naturjoghurt','dairy',6,'Pur, pasteurisiert'],['chicken','Hähnchen','meat',6,'Vollständig durchgegart']].map(([id,name,category,minMonths,description])=>({id:String(id),name:String(name),category:String(category),minMonths:Number(minMonths),textures:['puréed','soft'],description:String(description)}));
+export type Allergen={id:string;name:string;description:string;sources:string[];foods:string[];safety:string};
+export type AllergenIntroduction={id:string;childId:string;allergenId:string;foodId:string;date:string;time:string;form:string;amount:string;reaction:string;notes:string};
+export type DigestionEntry={id:string;childId:string;date:string;foods:string[];consistency:1|2|3|4|5|6|7;frequency:number;observations:string;};
+export type PersonalRecipe=Recipe&{allergenIds:string[];hazards:string[];storage:string;tips:string;source:string;reviewedAt:string;mealType:string;vegetarian:boolean;blw:boolean;owner:'catalog'|'personal'};
